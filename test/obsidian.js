@@ -17,6 +17,13 @@ class Plugin {
   registerEvent() {}
   registerEditorExtension(extension) { this.extensions.push(extension); }
   registerMarkdownPostProcessor(processor) { this.postProcessors.push(processor); }
+  unload() { this.onunload?.(); this.unloaded = true; }
+}
+
+class Notice {
+  static messages = [];
+
+  constructor(message) { Notice.messages.push(message); }
 }
 
 class PluginSettingTab {}
@@ -35,4 +42,4 @@ const editorInfoField = Symbol('editorInfoField');
 // Runs at once as tests needn't wait.
 const debounce = (fn) => fn;
 
-module.exports = { FuzzySuggestModal, Plugin, PluginSettingTab, Setting, debounce, editorInfoField };
+module.exports = { FuzzySuggestModal, Notice, Plugin, PluginSettingTab, Setting, debounce, editorInfoField };

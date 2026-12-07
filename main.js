@@ -2,8 +2,10 @@
 
 // Tasks left undone gather dust where they sit in notes and ticking one blows it off. A task is its text so it keeps
 // its dust when it rolls over to another note.
-const { FuzzySuggestModal, Plugin, PluginSettingTab, Setting, debounce, editorInfoField } = require('obsidian');
+const { FuzzySuggestModal, Notice, Plugin, PluginSettingTab, Setting, debounce, editorInfoField } = require('obsidian');
 
+// Dusty does all Dusty Tasks does so with it on Dusty Tasks stays off rather than both dusting each task.
+const STEPPED_ASIDE = 'Dusty Tasks is off because Dusty is on and does all it does';
 const DAY = 24 * 60 * 60 * 1000;
 const DEFAULT_SETTINGS = { dustAfterDays: 14 };
 // Dust thickens at these multiples of dustAfterDays.
@@ -64,6 +66,7 @@ function dailyNoteDay(path) {
 
 class DustyTasksPlugin extends Plugin {
   async onload() {
+    if (this.manifest?.id !== 'dusty' && this.app.plugins?.enabledPlugins?.has('dusty')) return void new Notice(STEPPED_ASIDE);
     const data = (await this.loadData()) ?? {};
     this.settings = { ...DEFAULT_SETTINGS, ...data.settings };
     // When each open task was first seen in milliseconds by its key.
@@ -84,6 +87,12 @@ class DustyTasksPlugin extends Plugin {
     this.registerMarkdownPostProcessor((el, ctx) => this.dustReadingView(el, ctx));
     this.registerEvent(this.app.metadataCache.on('changed', (file, text) => this.noteChanged(file, text)));
     this.app.workspace.onLayoutReady(() => this.readVault());
+  }
+
+  // Dusty turned on while Dusty Tasks runs, which it does all of. Unloading takes its editor dust away.
+  stepAside() {
+    new Notice(STEPPED_ASIDE);
+    this.unload();
   }
 
   // When the task in the note was made or first seen. Before the vault's first read it's the note's day or creation.

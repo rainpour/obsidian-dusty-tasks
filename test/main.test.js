@@ -19,7 +19,7 @@ const runTimers = (ms) => timers.splice(0).forEach((timer) => (timer.ms <= ms ? 
 
 const DustyTasks = require('../main');
 const { dustLevel, parseTask, dailyNoteDay } = DustyTasks;
-const { FuzzySuggestModal, editorInfoField } = require('./obsidian');
+const { FuzzySuggestModal, Notice, editorInfoField } = require('./obsidian');
 
 const DAY = 24 * 60 * 60 * 1000;
 const NOW = Date.now();
@@ -202,4 +202,17 @@ test('a longer wait before dust leaves more tasks clean', async () => {
   await plugin.setDustAfterDays(30);
   assert.deepEqual(editor.dust(), {});
   assert.equal(plugin.saved.settings.dustAfterDays, 30);
+});
+
+test('stays off while Dusty is on, which does all it does, but runs inside Dusty', async () => {
+  const app = { plugins: { enabledPlugins: new Set(['dusty']) } };
+  const off = new DustyTasks(app);
+  await off.onload();
+  assert.equal(off.settings, undefined);
+  assert.match(Notice.messages.at(-1), /Dusty Tasks is off because Dusty is on/);
+
+  const { plugin } = await fakePlugin({ 'Home.md': { text: '- [ ] Fix the gate' } }, { seeded: true, seen: { 'fix the gate': NOW - 20 * DAY } });
+  assert.equal(plugin.levelOf(parseTask('- [ ] Fix the gate')), 1);
+  plugin.stepAside();
+  assert.equal(plugin.unloaded, true);
 });
