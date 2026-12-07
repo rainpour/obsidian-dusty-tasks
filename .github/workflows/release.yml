@@ -1,0 +1,54 @@
+name: release
+
+# Tests on each push and pull request. A tag then attests the plugin's files and releases them, which Obsidian installs
+# from and needs the tag to be the manifest's version, like 0.2.0, without a v. Run by hand with a tag it attests that
+# release's files as they were uploaded.
+
+on:
+  push:
+    branches: [main]
+    tags: ['*']
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The release whose files to attest
+        required: true
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm test
+      - name: Check the tag is the manifest's version
+        if: startsWith(github.ref, 'refs/tags/')
+        run: test "$GITHUB_REF_NAME" = "$(node -p "require('./manifest.json').version")"
+      - name: Take the release's files
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: gh release download "$TAG" --pattern main.js --pattern manifest.json --pattern styles.css --clobber
+
+      # Before the release, so one that can't be verified is never published.
+      - uses: actions/attest@v4
+        if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
+        with:
+          subject-path: |
+            main.js
+            manifest.json
+            styles.css
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" main.js manifest.json styles.css --title "$GITHUB_REF_NAME" --generate-notes
