@@ -1,0 +1,10 @@
+{
+  "id": "dusty-tasks",
+  "name": "Dusty Tasks",
+  "version": "0.1.0",
+  "minAppVersion": "1.4.0",
+  "description": "Tasks you've left undone gather dust where they sit in your notes. Tick one to blow the dust off. A task keeps its dust when it rolls over to another note.",
+  "author": "Raindown",
+  "authorUrl": "https://raindown.dev",
+  "isDesktopOnly": false
+}
