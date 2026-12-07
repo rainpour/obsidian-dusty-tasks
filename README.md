@@ -2,6 +2,8 @@
 
 Tasks you've left undone gather dust where they sit in your notes. Tick one to blow the dust off.
 
+![Ticking three dusty tasks blows their dust off while the tasks left undone keep theirs](docs/dusty-tasks.gif)
+
 - **Dust builds up.** A task gets a light dusting after 14 days undone. It's dustier after 42 days and thick with dust after 84.
 - **Ticking a task cleans it.** The specks drift off and its text goes back to normal.
 - **A task keeps its dust when it moves.** Roll it over to today's daily note or move it to a project and it stays as dusty as it was.
@@ -36,6 +38,8 @@ npm test
 ```
 
 The plugin is plain JavaScript with no build step. Link this folder into a vault's `.obsidian/plugins/dusty-tasks` to try it.
+
+The GIF above is recorded with `npm run gif tasks` in [Dusty](https://github.com/rainpour/obsidian-dusty) from this folder beside it.
 
 ## License
 
