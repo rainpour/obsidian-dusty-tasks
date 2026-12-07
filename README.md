@@ -7,6 +7,8 @@ Tasks you've left undone gather dust where they sit in your notes. Tick one to b
 - **A task keeps its dust when it moves.** Roll it over to today's daily note or move it to a project and it stays as dusty as it was.
 - **It works where you work.** Dust shows in the editor and in reading view.
 
+Want your notes to gather dust too? [Dusty](https://github.com/rainpour/obsidian-dusty) has Dusty Tasks and [Dusty Notes](https://github.com/rainpour/obsidian-dusty-notes) in one plugin, with a Spring clean of both.
+
 ## How old a task is
 
 Dusty Tasks counts from the first of these it finds:
